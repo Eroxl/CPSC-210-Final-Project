@@ -1,10 +1,16 @@
 # My Personal Project
 
-## A subtitle
+## Description
 
-A *bulleted* list:
-- item 1
-- item 2
-- item 3
+My application will be a **simple** [WYSIWYG](https://en.wikipedia.org/wiki/WYSIWYG) markdown editor.
 
-An example of text with **bold** and *italic* fonts.  
+## Who will use it?
+
+It will be used by people who want a intuitive editing experience for rich text.
+
+## Why this interests me?
+
+This project is of interest for me because I enjoy working on markdown editors and write all my school notes
+in **markdown**.
+
+
