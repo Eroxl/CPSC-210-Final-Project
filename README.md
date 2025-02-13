@@ -1,5 +1,7 @@
 # My Personal Project
 
+![Example Video](./example.gif)
+
 ## Description
 
 My application will be a **simple** [WYSIWYG](https://en.wikipedia.org/wiki/WYSIWYG) markdown editor.
