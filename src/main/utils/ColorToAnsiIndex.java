@@ -2,6 +2,9 @@ package utils;
 
 import java.awt.Color;
 
+/**
+ * Helper class for converting between colors and ansi codes
+ */
 public class ColorToAnsiIndex {
     // NOTE: Assumed the program is being run in the VSCode terminal
     private static final Color[] ANSI_COLORS = {
@@ -26,9 +29,7 @@ public class ColorToAnsiIndex {
     };
 
     /**
-     * MODIFIES: None
-     * REQUIRES: None
-     * EFFECTS: None
+     * EFFECTS: Gets the nearest ansi color code to the input color
      */
     public static int closestAnsiCode(Color color) {
         int closestIndex = 0;
@@ -55,9 +56,7 @@ public class ColorToAnsiIndex {
 
     // SOURCE: https://en.wikipedia.org/wiki/Color_difference
     /**
-     * MODIFIES: None
-     * REQUIRES: None
-     * EFFECTS: None
+     * EFFECTS: Gets the euclidian distance between two colors in RGB space
      */
     private static double colorDistance(Color c1, Color c2) {
         double redDistance = Math.pow(c1.getRed() - c2.getRed(), 2);

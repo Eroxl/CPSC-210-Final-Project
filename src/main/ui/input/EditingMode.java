@@ -1,5 +1,8 @@
 package ui.input;
 
+/**
+ * A mode the editor can be in
+ */
 public enum EditingMode {
     NORMAL,
     INSERT,

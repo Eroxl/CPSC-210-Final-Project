@@ -6,10 +6,19 @@ import ui.Renderer;
 import ui.TextStyle;
 import model.BlockData;
 
+/**
+ * Renderer for a heading
+ *
+ * TODO: This could probably just become a generic styled text renderer instead
+ * of just headings
+ */
 public class HeadingRenderer extends BlockRenderer {
     protected Color textColor;
     protected int fontSize;
 
+    /**
+     * EFFECTS: Constructs a new heading renderer
+     */
     public HeadingRenderer(
             BlockData data,
             Renderer renderer,
@@ -21,6 +30,10 @@ public class HeadingRenderer extends BlockRenderer {
         this.fontSize = fontSize;
     }
 
+    /**
+     * MODIFIES: renderer
+     * EFFECTS: Draw this data to the screen as a heading
+     */
     @Override
     public void render() {
         TextStyle style = new TextStyle.TextStyleBuilder()

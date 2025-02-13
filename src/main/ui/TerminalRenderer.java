@@ -3,13 +3,22 @@ package ui;
 import utils.ColorToAnsiIndex;
 import model.Selection;
 
+/**
+ * Renders objects to the terminal
+ */
 class TerminalRenderer implements Renderer {
     String output;
 
+    /**
+     * EFFECTS: Construct a new renderer and reset the screen
+     */
     public TerminalRenderer() {
         this.output = "";
     }
 
+    /**
+     * EFFECTS: Get the ANSI code for a given font style
+     */
     static int fontStyleCode(String fontStyle) {
         switch (fontStyle) {
             case "bold":
@@ -23,12 +32,20 @@ class TerminalRenderer implements Renderer {
         }
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Writes the output to the screen
+     */
     @Override
     public void flush() {
         System.out.print("\033[2J\033[H" + output);
         output = "";
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Adds the caret to the currrent output
+     */
     @Override
     public void drawCaret(Selection selection, boolean isBlockCaret, int offset) {
         output += isBlockCaret ? "\033[2 q" : "\033[5 q";
@@ -37,15 +54,28 @@ class TerminalRenderer implements Renderer {
         output += String.format("\033[%d;%dH", selection.getRow() + 1, selection.getColumn() + 1 + offset);
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Opens a section of text
+     */
     @Override
     public void openSection() {
         output += "\033[0G";
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Closes a section of text
+     */
+    @Override
     public void closeSection() {
         output += "\033[0m\n";
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Add styled text to the output
+     */
     @Override
     public void drawText(
             String text,

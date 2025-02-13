@@ -2,6 +2,9 @@ package ui;
 
 import model.Selection;
 
+/**
+ * Handles the rendering of objects to the screen
+ */
 public interface Renderer {
     public void drawCaret(Selection selection, boolean isBlockCaret, int offset);
 
