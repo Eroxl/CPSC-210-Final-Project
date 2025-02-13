@@ -9,10 +9,18 @@ public class TerminalInputHandler implements InputHandler {
         return mode;
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Changes the mode of the editor to the provided mode
+     */
     public void setMode(EditingMode mode) {
         this.mode = mode;
     }
 
+    /**
+     * EFFECTS: Constructs a new terminal input handler and switches the terminal to
+     * raw mode
+     */
     public TerminalInputHandler() {
         mode = EditingMode.NORMAL;
 
@@ -23,6 +31,10 @@ public class TerminalInputHandler implements InputHandler {
         }
     }
 
+    /**
+     * EFFECTS: Switches the terminal to "raw" mode, see
+     * https://www.gnu.org/software/mit-scheme/documentation/stable/mit-scheme-ref/Terminal-Mode.html
+     */
     private static void enableRawMode() throws IOException {
         boolean isWindows = System.getProperty("os.name").toLowerCase().contains("win");
 
@@ -34,6 +46,11 @@ public class TerminalInputHandler implements InputHandler {
         new ProcessBuilder("sh", "-c", "stty raw -echo </dev/tty").inheritIO().start();
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Gets a "piece" of input from the user and potential changes
+     * the editor mode
+     */
     @Override
     public String getInput() {
         try {
@@ -45,6 +62,11 @@ public class TerminalInputHandler implements InputHandler {
         }
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Handles processing of a single insert mode key, potentially
+     * switching back to normal mode.
+     */
     private String handleInsertMode(char key) {
         // ESC
         if (key == 27) {
@@ -65,6 +87,11 @@ public class TerminalInputHandler implements InputHandler {
         return String.valueOf(key);
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Handles processing of a single normal mode key, potentially
+     * switching to insert mode.
+     */
     private String handleNormalMode(char key) {
         switch (key) {
             case 3:
@@ -94,6 +121,10 @@ public class TerminalInputHandler implements InputHandler {
         }
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Handles a single input key and potentially switches the mode
+     */
     private String handleKeyPress(char key) {
         if (key == 3) {
             return "\\exit";

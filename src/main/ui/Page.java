@@ -11,6 +11,9 @@ import renderer.TitleRenderer;
 import ui.input.EditingMode;
 import ui.input.InputHandler;
 
+/**
+ * A page being edited by the user
+ */
 public class Page {
     Selection selection;
     ArrayList<Block> blocks;
@@ -19,6 +22,9 @@ public class Page {
 
     Renderer renderer;
 
+    /**
+     * EFFECTS: Construct a new empty page and render it to the screen
+     */
     public Page(Renderer renderer, InputHandler inputHandler) {
         blocks = new ArrayList<Block>();
         selection = new Selection(0, 0);
@@ -40,10 +46,18 @@ public class Page {
         this.render();
     }
 
+    /**
+     * EFFECTS: Get the currently selected block
+     * REQUIRES: The current selection to be within a blocks text
+     */
     private Block getCurrentBlock() {
         return blocks.get(selection.getRow());
     }
 
+    /**
+     * MODIFIES: `selection`
+     * EFFECTS: Move the caret up one line
+     */
     public void moveUp() {
         int newRow = Math.max(0, selection.getRow() - 1);
 
@@ -51,6 +65,10 @@ public class Page {
         selection.setColumn(0);
     }
 
+    /**
+     * MODIFIES: selection
+     * EFFECTS: Move the caret down one line
+     */
     public void moveDown() {
         int maxRow = blocks.size() - 1;
 
@@ -60,11 +78,19 @@ public class Page {
         selection.setColumn(0);
     }
 
+    /**
+     * MODIFIES: selection
+     * EFFECTS: Move the caret left one character
+     */
     public void moveLeft() {
         int newCol = Math.max(0, selection.getColumn() - 1);
         selection.setColumn(newCol);
     }
 
+    /**
+     * MODIFIES: selection
+     * EFFECTS: Move the caret right one character
+     */
     public void moveRight() {
         int maxCol = getCurrentBlock().getData().getContent().length();
 
@@ -72,6 +98,11 @@ public class Page {
         selection.setColumn(newCol);
     }
 
+    /**
+     * MODIFIES: currentBlock, selection
+     * EFFECTS: Deletes a single character behind the caret
+     * REQUIRES: The selection to be within a blocks content
+     */
     public void deleteCharacter() {
         Block currentBlock = getCurrentBlock();
 
@@ -89,6 +120,11 @@ public class Page {
         moveLeft();
     }
 
+    /**
+     * MODIFIES: currentBlock, selection
+     * EFFECTS: Handles a single editor command
+     * REQUIRES: The selection to be within a blocks content
+     */
     public void handleCommand(String cmd) {
         switch (cmd) {
             case "left" -> moveLeft();
@@ -99,6 +135,10 @@ public class Page {
         }
     }
 
+    /**
+     * MODIFIES: this, currentBlock
+     * EFFECTS: Handle a single character being typed into a block
+     */
     public void handleTyping(String input) {
         Block selectedBlock = blocks.get(selection.getRow());
         selectedBlock.getData().insertCharacters(selection.getColumn(), input);
@@ -112,6 +152,10 @@ public class Page {
         }
     }
 
+    /**
+     * MODIFIES: this, currentBlock, selection
+     * EFFECTS: Handle a single character being typed into a block
+     */
     public void handleInput() {
         while (true) {
             String inputKey = this.inputHandler.getInput();
@@ -138,6 +182,9 @@ public class Page {
         }
     }
 
+    /**
+     * EFFECTS: Draws the page onto the screen
+     */
     public void render() {
         for (Block block : blocks) {
             block.render();
