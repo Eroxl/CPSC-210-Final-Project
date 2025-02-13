@@ -20,8 +20,17 @@ public class FenceRenderer extends BlockRenderer {
 
     @Override
     public void render() {
+        renderer.openSection();
+
         renderer.drawText(
-                "  " + data.getProperties().getOrDefault("content", ""),
+                "   " + data.getProperties().getOrDefault("content", "") + "   ",
                 CONTENT_STYLE);
+
+        renderer.closeSection();
+    }
+
+    @Override
+    public int getCaretOffset() {
+        return 4;
     }
 }

@@ -12,5 +12,13 @@ public abstract class BlockRenderer {
         this.renderer = renderer;
     }
 
+    public Renderer getRenderer() {
+        return renderer;
+    }
+
+    public int getCaretOffset() {
+        return 0;
+    }
+
     public abstract void render();
 }

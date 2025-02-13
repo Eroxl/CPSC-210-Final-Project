@@ -11,8 +11,12 @@ public class TextRenderer extends BlockRenderer {
 
     @Override
     public void render() {
+        renderer.openSection();
+
         renderer.drawText(
                 data.getProperties().getOrDefault("content", ""),
                 new TextStyle.TextStyleBuilder().build());
+
+        renderer.closeSection();
     }
 }

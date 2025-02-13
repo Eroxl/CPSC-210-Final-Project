@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import model.BlockData;
 import model.Selection;
 import renderer.BlockRenderer;
+import renderer.RendererFactory;
+import renderer.TextRenderer;
 import renderer.TitleRenderer;
 import ui.input.EditingMode;
 import ui.input.InputHandler;
@@ -13,6 +15,7 @@ public class Page {
     Selection selection;
     ArrayList<Block> blocks;
     InputHandler inputHandler;
+    RendererFactory rendererFactory;
 
     Renderer renderer;
 
@@ -31,9 +34,14 @@ public class Page {
         selection.setColumn(titleData.getContent().length());
 
         this.renderer = renderer;
+        this.rendererFactory = new RendererFactory(renderer);
         this.inputHandler = inputHandler;
 
         this.render();
+    }
+
+    private Block getCurrentBlock() {
+        return blocks.get(selection.getRow());
     }
 
     public void moveUp() {
@@ -58,10 +66,27 @@ public class Page {
     }
 
     public void moveRight() {
-        int maxCol = blocks.get(selection.getRow()).getData().getContent().length();
+        int maxCol = getCurrentBlock().getData().getContent().length();
 
         int newCol = Math.min(maxCol, selection.getColumn() + 1);
         selection.setColumn(newCol);
+    }
+
+    public void deleteCharacter() {
+        Block currentBlock = getCurrentBlock();
+
+        if (selection.getColumn() == 0 && selection.getRow() != 0) {
+            if (currentBlock.renderer instanceof TextRenderer) {
+                blocks.remove(selection.getRow());
+                moveUp();
+            } else {
+                currentBlock.renderer = new TextRenderer(currentBlock.data, renderer);
+            }
+        }
+
+        currentBlock.getData().removeCharacters(selection.getColumn(), 1);
+
+        moveLeft();
     }
 
     public void handleCommand(String cmd) {
@@ -70,11 +95,20 @@ public class Page {
             case "right" -> moveRight();
             case "up" -> moveUp();
             case "down" -> moveDown();
-            case "delete" -> {
-                blocks.get(selection.getRow()).getData().removeCharacters(selection.getColumn(), 1);
+            case "delete" -> deleteCharacter();
+        }
+    }
 
-                moveLeft();
-            }
+    public void handleTyping(String input) {
+        Block selectedBlock = blocks.get(selection.getRow());
+        selectedBlock.getData().insertCharacters(selection.getColumn(), input);
+
+        selection.setColumn(selection.getColumn() + input.length());
+
+        BlockRenderer newRenderer = rendererFactory.updateRenderer(selectedBlock.getData(), selection);
+
+        if (!(newRenderer instanceof TextRenderer)) {
+            selectedBlock.renderer = newRenderer;
         }
     }
 
@@ -86,7 +120,6 @@ public class Page {
                 break;
             }
 
-            // Create a new block
             if (inputKey == "\n") {
                 blocks.add(
                         selection.getRow() + 1,
@@ -98,10 +131,7 @@ public class Page {
                     handleCommand(cmd);
                 }
             } else if (inputKey.length() != 0) {
-                Block selectedBlock = blocks.get(selection.getRow());
-                selectedBlock.getData().insertCharacters(selection.getColumn(), inputKey);
-
-                selection.setColumn(selection.getColumn() + inputKey.length());
+                handleTyping(inputKey);
             }
 
             this.render();
@@ -113,7 +143,10 @@ public class Page {
             block.render();
         }
 
-        renderer.drawCaret(selection, inputHandler.getMode() == EditingMode.NORMAL);
+        renderer.drawCaret(
+                selection,
+                inputHandler.getMode() == EditingMode.NORMAL,
+                getCurrentBlock().getRenderer().getCaretOffset());
 
         renderer.flush();
     }

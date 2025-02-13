@@ -16,6 +16,8 @@ public class QuoteRenderer extends BlockRenderer {
 
     @Override
     public void render() {
+        renderer.openSection();
+
         renderer.drawText(
                 " ",
                 INDENT_STYLE);
@@ -23,5 +25,12 @@ public class QuoteRenderer extends BlockRenderer {
         renderer.drawText(
                 " " + data.getProperties().getOrDefault("content", ""),
                 new TextStyle.TextStyleBuilder().build());
+
+        renderer.closeSection();
+    }
+
+    @Override
+    public int getCaretOffset() {
+        return 2;
     }
 }

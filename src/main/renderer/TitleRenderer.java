@@ -24,8 +24,12 @@ public class TitleRenderer extends BlockRenderer {
                 .setFontStyle("underlined")
                 .build();
 
+        renderer.openSection();
+
         renderer.drawText(
                 data.getProperties().getOrDefault("content", ""),
                 style);
+
+        renderer.closeSection();
     }
 }

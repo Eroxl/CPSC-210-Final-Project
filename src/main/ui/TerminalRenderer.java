@@ -30,15 +30,26 @@ class TerminalRenderer implements Renderer {
     }
 
     @Override
-    public void drawCaret(Selection selection, boolean isBlockCaret) {
+    public void drawCaret(Selection selection, boolean isBlockCaret, int offset) {
         output += isBlockCaret ? "\033[2 q" : "\033[5 q";
         output += "\033[?25h";
 
-        output += String.format("\033[%d;%dH", selection.getRow() + 1, selection.getColumn() + 1);
+        output += String.format("\033[%d;%dH", selection.getRow() + 1, selection.getColumn() + 1 + offset);
     }
 
     @Override
-    public void drawText(String text, TextStyle style) {
+    public void openSection() {
+        output += "\033[0G";
+    }
+
+    public void closeSection() {
+        output += "\033[0m\n";
+    }
+
+    @Override
+    public void drawText(
+            String text,
+            TextStyle style) {
         int ansiColorCode = ColorToAnsiIndex.closestAnsiCode(style.getColor());
         int fontStyleCode = fontStyleCode(style.fontStyle);
 
@@ -54,6 +65,6 @@ class TerminalRenderer implements Renderer {
 
         ansiCode += String.valueOf(ansiColorCode);
 
-        output += String.format("\033[0G%sm%s\033[0m\n", ansiCode, text);
+        output += String.format("%sm%s", ansiCode, text);
     }
 }

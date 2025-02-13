@@ -29,8 +29,12 @@ public class HeadingRenderer extends BlockRenderer {
                 .setFontStyle("bold")
                 .build();
 
+        renderer.openSection();
+
         renderer.drawText(
                 data.getProperties().getOrDefault("content", ""),
                 style);
+
+        renderer.closeSection();
     }
 }
