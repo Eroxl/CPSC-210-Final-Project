@@ -22,12 +22,12 @@ class JsonSerializerTest {
     private JsonSerializer serializer;
 
     @BeforeEach
-    void setUp() throws IOException {
+    void beforeEach() throws IOException {
         serializer = new JsonSerializer("./temp.json");
     }
 
     @AfterEach
-    void tearDown() {
+    void afterEach() {
         try {
             serializer.close();
         } catch (Exception e) {
@@ -75,12 +75,12 @@ class JsonSerializerTest {
         String data = new String(Files.readAllBytes(Paths.get("./temp.json")));
         JSONObject jsonObject = new JSONObject(data.trim());
         assertEquals("test_user", jsonObject.getString("username"));
-        
+
         JSONArray followers = jsonObject.getJSONArray("followers");
         assertEquals(2, followers.length());
         assertEquals("Alice", followers.getString(0));
         assertEquals("Bob", followers.getString(1));
-        
+
         JSONObject profile = jsonObject.getJSONObject("profile");
         assertEquals(25, profile.getInt("age"));
     }
