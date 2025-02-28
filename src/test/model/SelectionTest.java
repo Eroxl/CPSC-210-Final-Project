@@ -10,13 +10,21 @@ public class SelectionTest {
 
     @BeforeEach
     public void beforeEach() {
-        selection = new Selection(0, 0);
+        selection = new Selection();
     }
 
     @Test
-    public void testConstructor() {
-        assertEquals(0, selection.getColumn(), "Column should be initialized to 5");
-        assertEquals(0, selection.getRow(), "Row should be initialized to 10");
+    public void testEmptyConstructor() {
+        assertEquals(0, selection.getColumn(), "Column should be initialized to 0");
+        assertEquals(0, selection.getRow(), "Row should be initialized to 0");
+    }
+
+    @Test
+    public void testPopulatedConstructor() {
+        Selection populatedSelection = new Selection(5, 15);
+
+        assertEquals(5, populatedSelection.getColumn(), "Column should be initialized to 5");
+        assertEquals(15, populatedSelection.getRow(), "Row should be initialized to 15");
     }
 
     @Nested

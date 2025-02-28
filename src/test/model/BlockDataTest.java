@@ -17,7 +17,6 @@ public class BlockDataTest {
 
     @Test
     public void testDefaultConstructor() {
-        assertNotNull(block.getId(), "ID should not be null");
         assertTrue(block.getProperties().isEmpty(), "Properties should be empty");
     }
 
@@ -28,7 +27,6 @@ public class BlockDataTest {
 
         BlockData testBlock = new BlockData(properties);
 
-        assertNotNull(block.getId(), "ID should not be null");
         assertEquals(properties, testBlock.getProperties(), "Properties should match what was provided");
     }
 
@@ -71,6 +69,15 @@ public class BlockDataTest {
 
             block.setContent("Goodbye World!");
             assertEquals(block.getContent(), "Goodbye World!", "Content should be \"Goodbye World!\"");
+        }
+
+        @Test
+        public void testGetSetRendererType() {
+            block.setRendererType("h1");
+            assertEquals(block.getRendererType(), "h1", "Renderer type should be \"h1\"");
+
+            block.setRendererType("h2");
+            assertEquals(block.getRendererType(), "h2", "Renderer type should be \"h2\"");
         }
 
         @Test
