@@ -1,4 +1,4 @@
-package persistance;
+package persistence;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,7 +8,6 @@ import model.BlockData;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import persistence.JsonDeserializer;
 import ui.GlobalPageConfig;
 import ui.Page;
 import ui.input.TerminalInputHandler;
@@ -18,6 +17,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Paths;
 
 public class JsonDeserializerTest {
     private JsonDeserializer<BlockData> blockDeserializer;
@@ -86,7 +86,7 @@ public class JsonDeserializerTest {
     @AfterEach
     public void afterEach() {
         try {
-            Files.deleteIfExists(new File(BLOCK_FILE_PATH).toPath());
+            Files.deleteIfExists(Paths.get(BLOCK_FILE_PATH));
         } catch (IOException e) {
             System.err.println("Failed to delete test file: " + e.getMessage());
         }
