@@ -13,7 +13,6 @@ import ui.Page;
 import ui.input.TerminalInputHandler;
 import ui.TerminalRenderer;
 
-import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;

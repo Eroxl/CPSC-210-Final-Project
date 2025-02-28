@@ -1,6 +1,5 @@
 package persistence;
 
-import java.io.Console;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.json.JSONObject;
@@ -11,8 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import persistence.annotations.JsonSerializable;
 
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -22,7 +19,7 @@ class JsonSerializerTest {
     private JsonSerializer serializer;
 
     @BeforeEach
-    void beforeEach() throws IOException {
+    void beforeEach() {
         serializer = new JsonSerializer("./temp.json");
     }
 
