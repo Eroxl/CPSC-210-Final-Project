@@ -6,7 +6,7 @@ import model.Selection;
 /**
  * Renders objects to the terminal
  */
-class TerminalRenderer implements Renderer {
+public class TerminalRenderer implements Renderer {
     String output;
 
     /**

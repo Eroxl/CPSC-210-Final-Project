@@ -1,118 +1,230 @@
 package persistence;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import model.BlockData;
-
 import static org.junit.jupiter.api.Assertions.*;
-
-import ui.GlobalPageConfig;
-import ui.Page;
-import ui.input.TerminalInputHandler;
-import ui.TerminalRenderer;
 
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import persistence.annotations.JsonDeserializable;
 
 public class JsonDeserializerTest {
-    private JsonDeserializer<BlockData> blockDeserializer;
-    private static final String BLOCK_FILE_PATH = "./blockSample.json";
-    private static final String BLOCK_JSON_CONTENT = """
-            {
-              "renderer": "text",
-                "properties": {
-                  "content": "Hello World!"
-                }
-            }
-            """;
+    private static final String VALID_FILE_PATH = "./blockSample.json";
+    private static final String INVALID_FILE_PATH = "./nonexistent.json";
+    private static final String INVALID_JSON_FILE_PATH = "./invalid.json";
 
-    private JsonDeserializer<Page> pageDeserializer;
-    private static final String PAGE_FILE_PATH = "./pageSample.json";
-    private static final String PAGE_JSON_CONTENT = """
+    private static final String JSON_CONTENT = """
             {
-              "blocks": [
-                {
-                  "data": {
-                    "renderer": "title",
-                    "properties": {
-                      "content": "Testing Page"
-                    }
-                  }
+                "username": "test_username",
+                "followers": [
+                    "Abby",
+                    "Bob"
+                ],
+                "profile": {
+                    "age": 25
                 },
-                {
-                  "data": {
-                    "renderer": "h1",
-                    "properties": {
-                      "content": "Heading 1"
-                    }
-                  }
+                "subclass": {
+                    "value": "testValue"
                 }
-              ],
-              "selection": {
-                "row": 0,
-                "column": 12
-              }
             }
             """;
 
-    @BeforeEach
-    public void beforeEach() {
-        try {
-            FileWriter blockWriter = new FileWriter(BLOCK_FILE_PATH);
-            blockWriter.write(BLOCK_JSON_CONTENT);
-            blockWriter.close();
+    static class TestObjectSubClass {
+        String exposedValue;
 
-            FileWriter pageWriter = new FileWriter(PAGE_FILE_PATH);
-            pageWriter.write(PAGE_JSON_CONTENT);
-            pageWriter.close();
-        } catch (IOException e) {
-            fail("Failed to set up test JSON files: " + e.getMessage());
+        public TestObjectSubClass() {
         }
 
-        blockDeserializer = new JsonDeserializer<>(BLOCK_FILE_PATH, BlockData.class);
+        @JsonDeserializable(key = "value")
+        public void setValue(String value) {
+            this.exposedValue = value;
+        }
+    }
 
-        GlobalPageConfig.getInstance()
-                .setRenderer(new TerminalRenderer())
-                .setInputHandler(new TerminalInputHandler());
+    static class TestObject {
+        String username;
+        ArrayList<String> followers;
+        HashMap<String, Object> profile;
+        TestObjectSubClass subclass;
 
-        pageDeserializer = new JsonDeserializer<>(PAGE_FILE_PATH, Page.class);
+        public TestObject() {
+        }
+
+        @JsonDeserializable(key = "username")
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        @JsonDeserializable(key = "followers")
+        public void setFollowers(ArrayList<String> followers) {
+            this.followers = followers;
+        }
+
+        @JsonDeserializable(key = "profile")
+        public void setProfile(HashMap<String, Object> profile) {
+            this.profile = profile;
+        }
+
+        @JsonDeserializable(key = "subclass")
+        public void setSubClass(TestObjectSubClass subclass) {
+            this.subclass = subclass;
+        }
     }
 
     @AfterEach
-    public void afterEach() {
+    public void tearDown() {
         try {
-            Files.deleteIfExists(Paths.get(BLOCK_FILE_PATH));
+            Files.deleteIfExists(Paths.get(VALID_FILE_PATH));
+            Files.deleteIfExists(Paths.get(INVALID_JSON_FILE_PATH));
         } catch (IOException e) {
-            System.err.println("Failed to delete test file: " + e.getMessage());
+            // ignore
         }
     }
 
-    @Test
-    public void testReadSimpleSchemaFromFile() {
-        BlockData sample = blockDeserializer.readFromFile();
-
-        assertEquals(sample.getContent(), "Hello World!", "Hashmap shoul've been loaded");
-        assertEquals(sample.getRendererType(), "text", "String should've been loaded");
+    @BeforeEach
+    public void setUp() throws IOException {
+        FileWriter writer = new FileWriter(VALID_FILE_PATH);
+        writer.write(JSON_CONTENT);
+        writer.close();
     }
 
     @Test
-    public void testReadComplexSchemaFromFile() {
-        Page sample = pageDeserializer.readFromFile();
+    public void testReadSchemaFromFile() {
+        JsonDeserializer<TestObject> deserializer = new JsonDeserializer<>(VALID_FILE_PATH, TestObject.class);
+        TestObject sample = deserializer.readFromFile();
 
-        assertEquals(12, sample.getSelection().getColumn());
-        assertEquals(0, sample.getSelection().getRow());
+        assertNotNull(sample, "Deserialized object should not be null");
+        assertEquals("test_username", sample.username, "Username should match");
 
-        assertEquals(sample.getBlocks().getFirst().getData().getContent(), "Testing Page");
-        assertEquals(
-                sample.getBlocks().getFirst().getData().getRendererType(),
-                "title");
+        assertNotNull(sample.followers, "Followers list should not be null");
+        assertEquals(2, sample.followers.size(), "Followers list should have 2 entries");
+        assertEquals("Abby", sample.followers.get(0), "First follower should be Abby");
+        assertEquals("Bob", sample.followers.get(1), "Second follower should be Bob");
 
-        assertEquals(sample.getBlocks().getLast().getData().getContent(), "Heading 1");
-        assertEquals(sample.getBlocks().getLast().getData().getRendererType(), "h1");
+        assertNotNull(sample.profile, "Profile map should not be null");
+        assertEquals(1, sample.profile.size(), "Profile should contain 1 key");
+        assertTrue(sample.profile.containsKey("age"), "Profile should contain key 'age'");
+        assertEquals(25, ((Number) sample.profile.get("age")).intValue(), "Age should be 25");
+
+        assertNotNull(sample.subclass, "Subclass object should not be null");
+        assertEquals("testValue", sample.subclass.exposedValue, "Subclass value should match");
     }
 
+    @Nested
+    class InvalidSerializationThrowsTests {
+
+        @Test
+        public void testNonExistentFileThrowsException() {
+            assertThrows(RuntimeException.class, () -> {
+                new JsonDeserializer<>(INVALID_FILE_PATH, TestObject.class);
+            });
+        }
+
+        @Test
+        public void testInvalidJsonThrowsException() throws IOException {
+            FileWriter writer = new FileWriter(INVALID_JSON_FILE_PATH);
+            writer.write("This is not JSON!");
+            writer.close();
+
+            assertThrows(RuntimeException.class, () -> {
+                new JsonDeserializer<>(INVALID_JSON_FILE_PATH, TestObject.class);
+            });
+        }
+
+        static class BadTestObject {
+            String username;
+
+            public BadTestObject() {
+            }
+
+            @JsonDeserializable(key = "username")
+            public void setUsername(String username, String extra) {
+                this.username = username;
+            }
+        }
+
+        @Test
+        public void testSetterWithInvalidSignatureThrowsException() throws IOException {
+            FileWriter writer = new FileWriter(VALID_FILE_PATH);
+            writer.write("{\"username\":\"bad_test\"}");
+            writer.close();
+
+            JsonDeserializer<BadTestObject> deserializer = new JsonDeserializer<>(VALID_FILE_PATH, BadTestObject.class);
+            assertThrows(RuntimeException.class, () -> {
+                deserializer.readFromFile();
+            });
+        }
+
+        static class BadTestWithSubObject {
+            SubObject username;
+
+            static class SubObject {
+                public SubObject() {
+                }
+
+                @JsonDeserializable(key = "subUserName")
+                public void setTest(String subUsername, String subExtra) {
+                }
+
+                public void nonSetterTest(String arg1, String arg2) {
+                }
+            }
+
+            public BadTestWithSubObject() {
+            }
+
+            @JsonDeserializable(key = "username")
+            public void setUsername(SubObject username) {
+                this.username = username;
+            }
+        }
+
+        @Test
+        public void testSetterWithInvalidSubSignatureThrowsException() throws IOException {
+            FileWriter writer = new FileWriter(VALID_FILE_PATH);
+            writer.write("{\"username\":{ \"subUserName\": \"bad_test\" }}");
+            writer.close();
+
+            JsonDeserializer<BadTestWithSubObject> deserializer = new JsonDeserializer<>(VALID_FILE_PATH,
+                    BadTestWithSubObject.class);
+
+            Exception e = assertThrows(RuntimeException.class, () -> {
+                deserializer.readFromFile();
+            });
+
+            assertTrue(e.getMessage().startsWith("Error invoking setter"));
+        }
+
+        static class NoDefaultConstructorObject {
+            String value;
+
+            public NoDefaultConstructorObject(String value) {
+                this.value = value;
+            }
+
+            @JsonDeserializable(key = "value")
+            public void setValue(String value) {
+                this.value = value;
+            }
+        }
+
+        @Test
+        public void testNoDefaultConstructorThrowsException() throws IOException {
+            FileWriter writer = new FileWriter(VALID_FILE_PATH);
+            writer.write("{\"value\":\"anything\"}");
+            writer.close();
+
+            assertThrows(RuntimeException.class, () -> {
+                new JsonDeserializer<>(VALID_FILE_PATH, NoDefaultConstructorObject.class);
+            });
+        }
+    }
 }

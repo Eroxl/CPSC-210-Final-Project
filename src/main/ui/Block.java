@@ -1,40 +1,36 @@
 package ui;
 
 import model.BlockData;
+import persistence.annotations.JsonDeserializable;
+import persistence.annotations.JsonSerializable;
 import renderer.*;
 
 /**
  * Represents a single block on the screen
  */
-class Block {
+public class Block {
     BlockData data;
-    BlockRenderer renderer;
+    RendererFactory rendererFactory;
 
     /**
      * EFFECTS: Construct a new empty text block
      */
-    public Block(Renderer outputRenderer) {
-        this(new BlockData(), outputRenderer);
+    public Block() {
+        this(new BlockData());
     }
 
     /**
      * EFFECTS: Construct a new populated text block
      */
-    public Block(BlockData data, Renderer outputrenderer) {
-        this(data, new TextRenderer(data, outputrenderer));
-    }
-
-    /**
-     * EFFECTS: Construct a new populated block with a custom {@link BlockRenderer}
-     */
-    public Block(BlockData data, BlockRenderer renderer) {
+    public Block(BlockData data) {
         this.data = data;
-        this.renderer = renderer;
+        this.rendererFactory = new RendererFactory();
     }
 
     /**
      * EFFECTS: Returns the current data
      */
+    @JsonSerializable(key = "data")
     public BlockData getData() {
         return data;
     }
@@ -43,6 +39,7 @@ class Block {
      * MODIFIES: this
      * EFFECTS: Changes the data to the provided data
      */
+    @JsonDeserializable(key = "data")
     public void setData(BlockData data) {
         this.data = data;
     }
@@ -50,22 +47,25 @@ class Block {
     /**
      * EFFECTS: Returns the current {@link BlockRenderer} renderer
      */
-    public BlockRenderer getRenderer() {
-        return renderer;
+    public String getRenderer() {
+        return this.data.getRendererType();
     }
 
     /**
      * MODIFIES: this
      * EFFECTS: Sets the current {@link BlockRenderer} renderer
      */
-    public void setRenderer(BlockRenderer renderer) {
-        this.renderer = renderer;
+    public void setRenderer(String renderer) {
+        this.data.setRendererType(renderer);
     }
 
     /**
      * EFFECTS: Render this block to the screen
      */
     public void render() {
-        this.renderer.render();
+        this.rendererFactory.getRenderer(
+                this.getData().getRendererType(),
+                this.getData())
+                .render();
     }
 }

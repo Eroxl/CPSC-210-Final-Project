@@ -3,6 +3,8 @@ package ui;
 import renderer.FenceRenderer;
 import renderer.QuoteRenderer;
 import renderer.RendererFactory;
+import renderer.TextRenderer;
+import renderer.TitleRenderer;
 import renderer.headings.HeadingFiveRenderer;
 import renderer.headings.HeadingFourRenderer;
 import renderer.headings.HeadingOneRenderer;
@@ -16,18 +18,36 @@ public class Main {
         Renderer tuiRenderer = new TerminalRenderer();
         InputHandler inputHandler = new TerminalInputHandler();
 
+        GlobalPageConfig.getInstance()
+                .setRenderer(tuiRenderer)
+                .setInputHandler(inputHandler);
+
+        //
+        // // Initialize Renderers
+        RendererFactory.registerRenderer("text", TextRenderer.class);
+        RendererFactory.registerRenderer("h1", HeadingOneRenderer.class);
+        RendererFactory.registerRenderer("h2", HeadingTwoRenderer.class);
+        RendererFactory.registerRenderer("h3", HeadingThreeRenderer.class);
+        RendererFactory.registerRenderer("h4", HeadingFourRenderer.class);
+        RendererFactory.registerRenderer("h5", HeadingFiveRenderer.class);
+
+        RendererFactory.registerRenderer("quote", QuoteRenderer.class);
+        RendererFactory.registerRenderer("fence", FenceRenderer.class);
+
+        RendererFactory.registerRenderer("title", TitleRenderer.class);
+
         // Initialize Keybinds
-        RendererFactory.registerRenderer("^# ", HeadingOneRenderer.class);
-        RendererFactory.registerRenderer("^## ", HeadingTwoRenderer.class);
-        RendererFactory.registerRenderer("^### ", HeadingThreeRenderer.class);
-        RendererFactory.registerRenderer("^#### ", HeadingFourRenderer.class);
-        RendererFactory.registerRenderer("^##### ", HeadingFiveRenderer.class);
+        RendererFactory.registerKeybind("^# ", "h1");
+        RendererFactory.registerKeybind("^## ", "h2");
+        RendererFactory.registerKeybind("^### ", "h3");
+        RendererFactory.registerKeybind("^#### ", "h4");
+        RendererFactory.registerKeybind("^##### ", "h5");
 
-        RendererFactory.registerRenderer("^> ", QuoteRenderer.class);
-        RendererFactory.registerRenderer("^``` ", FenceRenderer.class);
+        RendererFactory.registerKeybind("^> ", "quote");
+        RendererFactory.registerKeybind("^``` ", "fence");
 
-        Page page = new Page(tuiRenderer, inputHandler);
+        Page output = new Page();
 
-        page.handleInput();
+        output.handleInput();
     }
 }

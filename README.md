@@ -21,10 +21,13 @@ in **markdown**.
 
 - As a user, I want to be able to add text into the editor.
 
-- As a user, I want to be able to see a list of recently opened files. 
-
 - As a user, I want to be able to navigate the text.
 - As a user, I want to be able to add a title to the file.
 - As a user, I want to see some feedback about the syntax I'm writing.
 
+### Phase 2
+
+- As a user, I want to be able to save my editor state to file using :w.
+- As a user, I want to be able to quit the editor using :q.
+- As a user, I want to be able to load my editor state from a file using :e.
 

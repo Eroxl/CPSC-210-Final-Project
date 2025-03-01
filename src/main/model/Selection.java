@@ -1,11 +1,18 @@
 package model;
 
+import persistence.annotations.JsonDeserializable;
+import persistence.annotations.JsonSerializable;
+
 /**
  * The positon of the caret on the screen
  */
 public class Selection {
     int column;
     int row;
+
+    public Selection() {
+        this(0, 0);
+    }
 
     /**
      * EFFECTS: Construct a new Selection at a given position
@@ -18,6 +25,7 @@ public class Selection {
     /**
      * EFFECTS: Gets the column of the caret
      */
+    @JsonSerializable(key = "column")
     public int getColumn() {
         return column;
     }
@@ -26,6 +34,7 @@ public class Selection {
      * MODIFIES: this
      * EFFECTS: Sets the column of the caret
      */
+    @JsonDeserializable(key = "column")
     public void setColumn(int column) {
         this.column = column;
     }
@@ -33,6 +42,7 @@ public class Selection {
     /**
      * EFFECTS: Gets the row of the caret
      */
+    @JsonSerializable(key = "row")
     public int getRow() {
         return row;
     }
@@ -41,6 +51,7 @@ public class Selection {
      * MODIFIES: this
      * EFFECTS: Sets the row of the caret
      */
+    @JsonDeserializable(key = "row")
     public void setRow(int row) {
         this.row = row;
     }

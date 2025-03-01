@@ -2,8 +2,10 @@ package renderer;
 
 import model.BlockData;
 import model.Selection;
+import ui.GlobalPageConfig;
 import ui.Renderer;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -13,22 +15,41 @@ import java.util.regex.Pattern;
  * Factory for different renderer types
  */
 public class RendererFactory {
-    private static final Map<Pattern, Class<? extends BlockRenderer>> rendererMap = new HashMap<>();
-    private Renderer outputRenderer;
+    private static final Map<Pattern, String> keybindsMap = new HashMap<>();
+    private static final Map<String, Class<? extends BlockRenderer>> rendererTypeMap = new HashMap<>();
 
     /**
-     * EFFECTS: Construct a new renderer factory for a given ui renderer
+     * MODIFIES: this
+     * EFFECTS: Adds a renderer to the static keybind renderer map
+     * REQUIRES: `registerRenderer` must have already been called with `type` and a
+     * rendererClass.
      */
-    public RendererFactory(Renderer outputRenderer) {
-        this.outputRenderer = outputRenderer;
+    public static void registerKeybind(String regex, String type) {
+        keybindsMap.put(Pattern.compile(regex), type);
     }
 
     /**
-     * MODIFIES: rendererMap
-     * EFFECTS: Adds a renderer to the static renderer map
+     * MODIFIES: this
+     * EFFECTS: Adds a renderer to the static renderer type map
+     * REQUIRES: `GlobalPageConfig` to have a renderer
      */
-    public static void registerRenderer(String regex, Class<? extends BlockRenderer> rendererClass) {
-        rendererMap.put(Pattern.compile(regex), rendererClass);
+    public static void registerRenderer(String type, Class<? extends BlockRenderer> rendererClass) {
+        rendererTypeMap.put(type, rendererClass);
+    }
+
+    public BlockRenderer getRenderer(
+            String type,
+            BlockData data) {
+        Class<? extends BlockRenderer> rendererClass = rendererTypeMap.getOrDefault(type, TextRenderer.class);
+
+        try {
+            return rendererClass
+                    .getConstructor(BlockData.class, Renderer.class)
+                    .newInstance(data, GlobalPageConfig.getInstance().getRenderer());
+        } catch (InstantiationException | NoSuchMethodException | IllegalAccessException
+                | InvocationTargetException e) {
+            throw new RuntimeException("Registered renderer does not conform to renderer spec");
+        }
     }
 
     /**
@@ -36,33 +57,25 @@ public class RendererFactory {
      * EFFECTS: Checks for renderers based on their regex pattern and instantiates
      * a new one, updates the caret position, and removes the keybind from the
      * content, also produces an instance of the renderer found.
-     *
-     * TODO: Some of this logic needs to be broken up because it's not really just a
-     * factory anymore.
      */
-    public BlockRenderer updateRenderer(BlockData data, Selection selection) {
+    public String updateRenderer(BlockData data, Selection selection) {
         String content = data.getContent();
 
-        for (Map.Entry<Pattern, Class<? extends BlockRenderer>> entry : rendererMap.entrySet()) {
+        for (Map.Entry<Pattern, String> entry : keybindsMap.entrySet()) {
             Matcher matcher = entry.getKey().matcher(content);
 
             if (!matcher.find()) {
                 continue;
             }
 
-            try {
-                String updatedContent = data.getContent().substring(matcher.end());
-                data.setContent(updatedContent);
+            String updatedContent = data.getContent().substring(matcher.end());
+            data.setContent(updatedContent);
 
-                selection.setColumn(selection.getColumn() - matcher.end() + matcher.start());
+            selection.setColumn(selection.getColumn() - matcher.end() + matcher.start());
 
-                return entry.getValue().getConstructor(BlockData.class, Renderer.class)
-                        .newInstance(data, outputRenderer);
-            } catch (Exception e) {
-                throw new RuntimeException("Failed to create renderer", e);
-            }
+            return entry.getValue();
         }
 
-        return new TextRenderer(data, outputRenderer);
+        return "text";
     }
 }

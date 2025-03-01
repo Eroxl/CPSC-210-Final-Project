@@ -4,12 +4,12 @@ import java.util.ArrayList;
 
 import model.BlockData;
 import model.Selection;
-import renderer.BlockRenderer;
+import persistence.annotations.JsonDeserializable;
+import persistence.annotations.JsonSerializable;
 import renderer.RendererFactory;
-import renderer.TextRenderer;
-import renderer.TitleRenderer;
 import ui.input.EditingMode;
 import ui.input.InputHandler;
+import ui.commands.CommandRunner;
 
 /**
  * A page being edited by the user
@@ -17,33 +17,51 @@ import ui.input.InputHandler;
 public class Page {
     Selection selection;
     ArrayList<Block> blocks;
-    InputHandler inputHandler;
+    CommandRunner commandRunner;
     RendererFactory rendererFactory;
-
-    Renderer renderer;
 
     /**
      * EFFECTS: Construct a new empty page and render it to the screen
+     * REQUIRES: `GlobalPageConfig` to have a renderer
      */
-    public Page(Renderer renderer, InputHandler inputHandler) {
+    public Page() {
         blocks = new ArrayList<Block>();
         selection = new Selection(0, 0);
+        commandRunner = new CommandRunner(this);
 
         BlockData titleData = new BlockData();
+        titleData.setRendererType("title");
         titleData.setContent("Untitled Page");
 
-        BlockRenderer titleRenderer = new TitleRenderer(titleData, renderer);
-        Block titleBlock = new Block(titleData, titleRenderer);
+        Block titleBlock = new Block(titleData);
 
         blocks.add(titleBlock);
 
         selection.setColumn(titleData.getContent().length());
 
-        this.renderer = renderer;
-        this.rendererFactory = new RendererFactory(renderer);
-        this.inputHandler = inputHandler;
+        this.rendererFactory = new RendererFactory();
 
         this.render();
+    }
+
+    @JsonSerializable(key = "blocks")
+    public ArrayList<Block> getBlocks() {
+        return blocks;
+    }
+
+    @JsonDeserializable(key = "blocks")
+    public void setBlocks(ArrayList<Block> blocks) {
+        this.blocks = blocks;
+    }
+
+    @JsonSerializable(key = "selection")
+    public Selection getSelection() {
+        return selection;
+    }
+
+    @JsonDeserializable(key = "selection")
+    public void setSelection(Selection selection) {
+        this.selection = selection;
     }
 
     /**
@@ -101,17 +119,26 @@ public class Page {
     /**
      * MODIFIES: currentBlock, selection
      * EFFECTS: Deletes a single character behind the caret
-     * REQUIRES: The selection to be within a blocks content
+     * REQUIRES: The selection to be within a blocks content, and `GlobalPageConfig`
+     * to have an inputHandler
      */
     public void deleteCharacter() {
+        InputHandler inputHandler = GlobalPageConfig.getInstance().getInputHandler();
+
+        if (inputHandler.getMode() == EditingMode.COMMAND) {
+            commandRunner.deleteCharacter();
+
+            return;
+        }
+
         Block currentBlock = getCurrentBlock();
 
         if (selection.getColumn() == 0 && selection.getRow() != 0) {
-            if (currentBlock.renderer instanceof TextRenderer) {
+            if (currentBlock.getRenderer().equals("text")) {
                 blocks.remove(selection.getRow());
                 moveUp();
             } else {
-                currentBlock.renderer = new TextRenderer(currentBlock.data, renderer);
+                currentBlock.setRenderer("text");
             }
         }
 
@@ -132,6 +159,17 @@ public class Page {
             case "up" -> moveUp();
             case "down" -> moveDown();
             case "delete" -> deleteCharacter();
+            case "clear" -> commandRunner.clearInput();
+            case "execute" -> {
+                if (!commandRunner.execute()) {
+                    return;
+                }
+
+                GlobalPageConfig
+                        .getInstance()
+                        .getInputHandler()
+                        .setMode(EditingMode.NORMAL);
+            }
         }
     }
 
@@ -145,20 +183,20 @@ public class Page {
 
         selection.setColumn(selection.getColumn() + input.length());
 
-        BlockRenderer newRenderer = rendererFactory.updateRenderer(selectedBlock.getData(), selection);
+        String newRenderer = rendererFactory.updateRenderer(selectedBlock.getData(), selection);
 
-        if (!(newRenderer instanceof TextRenderer)) {
-            selectedBlock.renderer = newRenderer;
+        if (!(newRenderer.equals("text"))) {
+            selectedBlock.setRenderer(newRenderer);
         }
     }
 
     /**
      * MODIFIES: this, currentBlock, selection
-     * EFFECTS: Handle a single character being typed into a block
+     * EFFECTS: Handle a single keypress
      */
     public void handleInput() {
         while (true) {
-            String inputKey = this.inputHandler.getInput();
+            String inputKey = GlobalPageConfig.getInstance().getInputHandler().getInput();
 
             if (inputKey == "\\exit") {
                 break;
@@ -167,7 +205,7 @@ public class Page {
             if (inputKey == "\n") {
                 blocks.add(
                         selection.getRow() + 1,
-                        new Block(renderer));
+                        new Block());
 
                 moveDown();
             } else if (inputKey.startsWith("\\")) {
@@ -175,7 +213,11 @@ public class Page {
                     handleCommand(cmd);
                 }
             } else if (inputKey.length() != 0) {
-                handleTyping(inputKey);
+                if (GlobalPageConfig.getInstance().getInputHandler().getMode() == EditingMode.COMMAND) {
+                    commandRunner.addInput(inputKey);
+                } else {
+                    handleTyping(inputKey);
+                }
             }
 
             this.render();
@@ -186,14 +228,27 @@ public class Page {
      * EFFECTS: Draws the page onto the screen
      */
     public void render() {
+        InputHandler inputHandler = GlobalPageConfig.getInstance().getInputHandler();
+        Renderer renderer = GlobalPageConfig.getInstance().getRenderer();
+
         for (Block block : blocks) {
             block.render();
         }
 
-        renderer.drawCaret(
-                selection,
-                inputHandler.getMode() == EditingMode.NORMAL,
-                getCurrentBlock().getRenderer().getCaretOffset());
+        if (inputHandler.getMode() == EditingMode.COMMAND) {
+            commandRunner.render();
+        } else {
+            Block currentBlock = getCurrentBlock();
+            int caretOffset = rendererFactory.getRenderer(
+                    currentBlock.getRenderer(),
+                    currentBlock.getData())
+                    .getCaretOffset();
+
+            renderer.drawCaret(
+                    selection,
+                    inputHandler.getMode() == EditingMode.NORMAL,
+                    caretOffset);
+        }
 
         renderer.flush();
     }

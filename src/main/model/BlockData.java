@@ -1,38 +1,37 @@
 package model;
 
 import java.util.HashMap;
-import java.util.UUID;
+import persistence.annotations.JsonDeserializable;
+import persistence.annotations.JsonSerializable;
 
 /**
  * Represents a single "block" of text on a `Page`
  */
 public class BlockData {
-    String id;
     HashMap<String, String> properties;
+    String rendererType;
 
     /**
      * EFFECTS: Construct a BlockData with no properties
      */
     public BlockData() {
-        this(new HashMap<String, String>());
+        this(new HashMap<>());
     }
 
     /**
      * EFFECTS: Construct a BlockData with initial properties
      */
     public BlockData(HashMap<String, String> properties) {
-        this.properties = properties;
-
-        id = UUID
-                .randomUUID()
-                .toString();
+        this(properties, "text");
     }
 
     /**
-     * EFFECTS: Get the blocks id
+     * EFFECTS: Construct a BlockData with initial properties and an initial
+     * renderer
      */
-    public String getId() {
-        return id;
+    public BlockData(HashMap<String, String> properties, String initialRendererType) {
+        this.properties = properties;
+        this.rendererType = initialRendererType;
     }
 
     /**
@@ -81,6 +80,7 @@ public class BlockData {
     /**
      * EFFECTS: Gets the blocks properties
      */
+    @JsonSerializable(key = "properties")
     public HashMap<String, String> getProperties() {
         return properties;
     }
@@ -89,9 +89,25 @@ public class BlockData {
      * MODIFIES: this
      * EFFECTS: Changes the blocks properties
      */
+    @JsonDeserializable(key = "properties")
     public void setProperties(HashMap<String, String> properties) {
         this.properties = properties;
     }
 
-    
+    /**
+     * EFFECTS: Gets the blocks current renderer type
+     */
+    @JsonSerializable(key = "renderer")
+    public String getRendererType() {
+        return rendererType;
+    }
+
+    /**
+     * MODIFIES: this
+     * EFFECTS: Changes the blocks renderer
+     */
+    @JsonDeserializable(key = "renderer")
+    public void setRendererType(String rendererType) {
+        this.rendererType = rendererType;
+    }
 }

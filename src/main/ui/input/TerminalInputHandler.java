@@ -3,6 +3,10 @@ package ui.input;
 import java.io.IOException;
 
 public class TerminalInputHandler implements InputHandler {
+    private static final int DELETE_KEY = 127;
+    private static final int ESC_KEY = 27;
+    private static final int CTRL_C_KEY = 3;
+
     private EditingMode mode;
 
     public EditingMode getMode() {
@@ -64,19 +68,40 @@ public class TerminalInputHandler implements InputHandler {
 
     /**
      * MODIFIES: this
+     * EFFECTS: Handles processing of a single command mode key, potentially
+     * switching back to normal mode.
+     */
+    private String handleCommandMode(char key) {
+        if (key == ESC_KEY) {
+            mode = EditingMode.NORMAL;
+
+            return "\\clear";
+        }
+
+        if (key == '\n' || key == '\r') {
+            return "\\execute";
+        }
+
+        if (key == DELETE_KEY) {
+            return "\\delete";
+        }
+
+        return String.valueOf(key);
+    }
+
+    /**
+     * MODIFIES: this
      * EFFECTS: Handles processing of a single insert mode key, potentially
      * switching back to normal mode.
      */
     private String handleInsertMode(char key) {
-        // ESC
-        if (key == 27) {
+        if (key == ESC_KEY) {
             mode = EditingMode.NORMAL;
 
             return "";
         }
 
-        // Delete
-        if (key == 127) {
+        if (key == DELETE_KEY) {
             return "\\delete";
         }
 
@@ -87,15 +112,8 @@ public class TerminalInputHandler implements InputHandler {
         return String.valueOf(key);
     }
 
-    /**
-     * MODIFIES: this
-     * EFFECTS: Handles processing of a single normal mode key, potentially
-     * switching to insert mode.
-     */
-    private String handleNormalMode(char key) {
+    private String handleNavigation(char key) {
         switch (key) {
-            case 3:
-                return "\\exit";
             case 'h':
                 return "\\left";
             case 'j':
@@ -104,21 +122,44 @@ public class TerminalInputHandler implements InputHandler {
                 return "\\up";
             case 'l':
                 return "\\right";
+            default:
+                return "";
+        }
+    }
+
+    /**
+     * MODIFIES: this
+     * EFFECTS: Handles processing of a single normal mode key, potentially
+     * switching to insert mode.
+     */
+    private String handleNormalMode(char key) {
+        switch (key) {
+            case 'h':
+            case 'j':
+            case 'k':
+            case 'l': {
+                return handleNavigation(key);
+            }
             case 'o': {
                 mode = EditingMode.INSERT;
 
                 return "\n";
             }
+            case ':': {
+                mode = EditingMode.COMMAND;
 
-            case 'i': {
-                mode = EditingMode.INSERT;
                 return "";
             }
+            case 'i': {
+                mode = EditingMode.INSERT;
 
+                return "";
+            }
             default: {
                 return "";
             }
         }
+
     }
 
     /**
@@ -126,13 +167,14 @@ public class TerminalInputHandler implements InputHandler {
      * EFFECTS: Handles a single input key and potentially switches the mode
      */
     private String handleKeyPress(char key) {
-        if (key == 3) {
+        if (key == CTRL_C_KEY) {
             return "\\exit";
         }
 
         return switch (mode) {
             case INSERT -> handleInsertMode(key);
             case NORMAL -> handleNormalMode(key);
+            case COMMAND -> handleCommandMode(key);
             default -> "";
         };
     }
