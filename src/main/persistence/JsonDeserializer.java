@@ -105,20 +105,15 @@ public class JsonDeserializer<T> {
             }
 
             String key = annotation.key();
-            if (!data.has(key)) {
-                continue;
-            }
-
             Class<?> parameterType = method.getParameterTypes()[0];
             Object value = deserializeObject(data.get(key), parameterType);
 
             try {
                 method.invoke(newInstance, value);
-            } catch (
-            IllegalAccessException
-                | IllegalArgumentException
-                | InvocationTargetException
-                | ExceptionInInitializerError e) {
+            } catch (IllegalAccessException
+                    | IllegalArgumentException
+                    | InvocationTargetException
+                    | ExceptionInInitializerError e) {
                 throw new RuntimeException("Error invoking setter " + method.getName(), e);
             }
         }
