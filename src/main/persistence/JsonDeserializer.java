@@ -18,11 +18,18 @@ import org.json.JSONObject;
 
 import persistence.annotations.JsonDeserializable;
 
+/**
+ * Handles deserializing an annotated class from a JSON file
+ */
 public class JsonDeserializer<T> {
     JSONObject jsonObject;
     Class<T> type;
     T deserializedObject;
 
+    /**
+     * REQUIRES: schema to have an empty public default constructor
+     * EFFECTS: Instantiates a new given schema.
+     */
     private static <U> U instantiateClass(Class<U> schema) {
         try {
             return schema.getConstructor().newInstance();
@@ -33,6 +40,10 @@ public class JsonDeserializer<T> {
         }
     }
 
+    /**
+     * REQUIRES: source to be a valid and readable file
+     * EFFECTS: Produces all the text from a given file
+     */
     private static String readFile(String source) throws IOException {
         StringBuilder contentBuilder = new StringBuilder();
 
@@ -43,10 +54,20 @@ public class JsonDeserializer<T> {
         return contentBuilder.toString();
     }
 
+    /**
+     * REQUIRES: schema to have a default empty constructor
+     * EFFECTS: Constructs a new json deserializer with a given schema and an empty
+     * object
+     */
     public JsonDeserializer(String file, Class<T> schema) {
         this(file, schema, instantiateClass(schema));
     }
 
+    /**
+     * REQUIRES: schema to have a default empty constructor
+     * EFFECTS: Constructs a new json deserializer with a given schema and an
+     * initial object
+     */
     public JsonDeserializer(String file, Class<T> schema, T initialObject) {
         this.type = schema;
         this.deserializedObject = initialObject;
@@ -60,6 +81,9 @@ public class JsonDeserializer<T> {
         }
     }
 
+    /**
+     * EFFECTS: Deserialize a JSONArray to an array of type schema
+     */
     ArrayList<?> deserializeToArray(JSONArray data, Class<?> schema) {
         ArrayList<Object> list = new ArrayList<>();
 
@@ -73,6 +97,10 @@ public class JsonDeserializer<T> {
         return list;
     }
 
+    /**
+     * REQUIRES: JSONObject's keys to be strings
+     * EFFECTS: Deserialize a JSONObject to a hashmap
+     */
     Object deserializeHashMap(JSONObject data) {
         HashMap<String, Object> map = new HashMap<>();
 
@@ -90,6 +118,10 @@ public class JsonDeserializer<T> {
         return map;
     }
 
+    /**
+     * REQUIRES: schema to have a valid empty constructor
+     * EFFFECTS: Deserialize a JSONObject to a given schema
+     */
     Object deserializeToClass(JSONObject data, Class<?> schema) {
         if (HashMap.class.isAssignableFrom(schema)) {
             return deserializeHashMap(data);
@@ -121,6 +153,10 @@ public class JsonDeserializer<T> {
         return newInstance;
     }
 
+    /**
+     * REQUIRES: schema to have a valid empty constructor
+     * EFFFECTS: Deserialize a JSONObject to a given schema
+     */
     Object deserializeObject(Object data, Class<?> schema) {
         if (data instanceof JSONObject) {
             JSONObject object = (JSONObject) data;
@@ -135,6 +171,18 @@ public class JsonDeserializer<T> {
         return data;
     }
 
+    /**
+     * REQUIRES: The name of setter to be set[field] where [field] is some public
+     * variable of the schema passed to the constructor
+     * EFFECTS: Reads a single array from a file
+     *
+     * NOTE: This whole function is a workaround because we can't directly get the
+     * generic type of ArrayList<?> so we need to get the type from the field with
+     * the corresponding name
+     *
+     * FIXME: This wont work for sub-classes so this should be re-worked to take a
+     * parent class as a variable and then get the field from that
+     */
     public void readArrayFromFile(Method setter, String key) {
         try {
             String fieldName = Character.toLowerCase(setter.getName().charAt(3))
@@ -159,6 +207,12 @@ public class JsonDeserializer<T> {
 
     }
 
+    /**
+     * MODIFIES: deserializedObject
+     * REQUIRES: Any annotation to be on a valid setter that only accepts one
+     * parameter
+     * EFFECTS: Deserialize a JSON file into an object
+     */
     public T readFromFile() {
         Method[] methods = type.getMethods();
 

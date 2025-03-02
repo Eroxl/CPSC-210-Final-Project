@@ -2,7 +2,6 @@ package persistence;
 
 import java.io.FileWriter;
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -12,10 +11,17 @@ import org.json.JSONWriter;
 
 import persistence.annotations.JsonSerializable;
 
+/**
+ * Handles serializing an annotated class to a JSON file
+ */
 public class JsonSerializer {
     FileWriter fileWriter;
     JSONWriter writer;
 
+    /**
+     * REQUIRES: `file` to be the path to a writeable file or a non-existant file
+     * EFFECTS: Creates a new json serializer for a given file
+     */
     public JsonSerializer(String file) {
         try {
             fileWriter = new FileWriter(file, false);
@@ -25,10 +31,18 @@ public class JsonSerializer {
         }
     }
 
+    /**
+     * EFFECTS: Produces the raw `JSONWriter` object being used
+     */
     public JSONWriter getRawWriter() {
         return writer;
     }
 
+    /**
+     * REQUIRES: HashMap to contain only string keys
+     * MODIFIES: writer
+     * EFFECTS: Serialize a single hashmap to JSON
+     */
     private void serializeHashMap(HashMap<?, ?> hashMap) {
         Iterator<?> keysIterator = hashMap.keySet().iterator();
 
@@ -48,6 +62,10 @@ public class JsonSerializer {
         writer.endObject();
     }
 
+    /**
+     * MODIFIES: writer
+     * EFFECTS: Serialize a single list to JSON
+     */
     private void serializeList(List<?> list) {
         Iterator<?> listIterator = list.iterator();
 
@@ -62,6 +80,12 @@ public class JsonSerializer {
         writer.endArray();
     }
 
+    /**
+     * REQUIRES: object to be either HashMap, String, Number or an object with an
+     * empty constructor
+     * MODIFIES: writer
+     * EFFECTS: Serialize an object to JSON
+     */
     private void serializeObject(Object object) {
         switch (object) {
             case HashMap<?, ?> hashMap -> serializeHashMap(hashMap);
@@ -72,6 +96,12 @@ public class JsonSerializer {
         }
     }
 
+    /**
+     * REQUIRES: The objects getters to be annotated with @JsonSerializable
+     * and the objects class to have a default empty constructor
+     * MODIFIES: writer fileWriter
+     * EFFECTS: Write an object to JSON
+     */
     public void writeToFile(Object object) {
         Method[] methods = object.getClass().getMethods();
 
@@ -99,6 +129,10 @@ public class JsonSerializer {
         writer.endObject();
     }
 
+    /**
+     * REQUIRES: the file writers to not be closed yet
+     * EFFECTS: Closes the file writers
+     */
     public void close() {
         try {
             fileWriter.flush();
