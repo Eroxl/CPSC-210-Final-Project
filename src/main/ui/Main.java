@@ -1,5 +1,6 @@
 package ui;
 
+import persistence.JsonDeserializer;
 import renderer.FenceRenderer;
 import renderer.QuoteRenderer;
 import renderer.RendererFactory;
@@ -10,20 +11,22 @@ import renderer.headings.HeadingFourRenderer;
 import renderer.headings.HeadingOneRenderer;
 import renderer.headings.HeadingThreeRenderer;
 import renderer.headings.HeadingTwoRenderer;
+import ui.input.GraphicInputHandler;
 import ui.input.InputHandler;
 import ui.input.TerminalInputHandler;
 
 public class Main {
+    static final boolean IS_TERMINAL = false;
+
+    static final Renderer GRAPHICS_RENDERER = IS_TERMINAL ? new TerminalRenderer() : new GraphicRenderer();
+    static final InputHandler INPUT_HANDLER = IS_TERMINAL ? new TerminalInputHandler() : new GraphicInputHandler();
+
     public static void main(String[] args) throws InterruptedException {
-        Renderer tuiRenderer = new TerminalRenderer();
-        InputHandler inputHandler = new TerminalInputHandler();
-
         GlobalPageConfig.getInstance()
-                .setRenderer(tuiRenderer)
-                .setInputHandler(inputHandler);
+                .setRenderer(GRAPHICS_RENDERER)
+                .setInputHandler(INPUT_HANDLER);
 
-        //
-        // // Initialize Renderers
+        // Initialize Renderers
         RendererFactory.registerRenderer("text", TextRenderer.class);
         RendererFactory.registerRenderer("h1", HeadingOneRenderer.class);
         RendererFactory.registerRenderer("h2", HeadingTwoRenderer.class);

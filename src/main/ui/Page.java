@@ -198,6 +198,10 @@ public class Page {
         while (true) {
             String inputKey = GlobalPageConfig.getInstance().getInputHandler().getInput();
 
+            if (inputKey == "\\none") {
+                continue;
+            }
+
             if (inputKey == "\\exit") {
                 break;
             }

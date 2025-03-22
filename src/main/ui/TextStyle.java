@@ -6,7 +6,7 @@ import java.awt.Color;
  * Represents the styling of a group of text
  */
 public class TextStyle {
-    public static final int DEFAULT_FONT_SIZE = 12;
+    public static final int DEFAULT_FONT_SIZE = 16;
     public static final String DEFAULT_FONT_STYLE = "normal";
     public static final Color DEFAULT_COLOR = Color.decode("#ffffff");
     public static final Color DEFAULT_BACKGROUND_COLOR = new Color(0, 0, 0, 0);
