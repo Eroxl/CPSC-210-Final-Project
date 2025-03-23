@@ -9,6 +9,9 @@ public class TerminalInputHandler implements InputHandler {
 
     private EditingMode mode;
 
+    /**
+     * EFFECTS: Gets the mode of the editor
+     */
     public EditingMode getMode() {
         return mode;
     }
@@ -112,6 +115,9 @@ public class TerminalInputHandler implements InputHandler {
         return String.valueOf(key);
     }
 
+    /**
+     * EFFECTS: Handles all navigation keys in normal mode
+     */
     private String handleNavigation(char key) {
         switch (key) {
             case 'h':

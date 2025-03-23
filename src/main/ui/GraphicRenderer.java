@@ -29,7 +29,7 @@ public class GraphicRenderer implements Renderer {
     boolean inCommandBuffer;
 
     /**
-     * EFFECTS: Construct a new renderer and reset the screen
+     * EFFECTS: Construct a new renderer and prepares the screen
      */
     public GraphicRenderer() {
         inCommandBuffer = false;
@@ -44,6 +44,10 @@ public class GraphicRenderer implements Renderer {
         sections = new ArrayList<>();
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Adds the caret to the currrent output
+     */
     public void drawCaret(Selection selection, boolean isBlockCaret, int offset) {
         inCommandBuffer = selection.getRow() >= 100 || selection.getColumn() >= 100;
 
@@ -78,6 +82,10 @@ public class GraphicRenderer implements Renderer {
         }
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Opens a section of text
+     */
     public void openSection() {
         currentText = new JPanel();
         currentText.setLayout(new BoxLayout(currentText, BoxLayout.X_AXIS));
@@ -86,6 +94,10 @@ public class GraphicRenderer implements Renderer {
         currentText.setBorder(new EmptyBorder(2, 0, 2, 0));
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Closes a section of text
+     */
     public void closeSection() {
         sections.add(currentText);
     }
@@ -101,6 +113,10 @@ public class GraphicRenderer implements Renderer {
                 style.fontSize);
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Add styled text to the output
+     */
     public void drawText(String text, TextStyle style) {
         TextWithCaret textLabel = new TextWithCaret();
         textLabel.setBackground(style.backgroundColor);
@@ -113,6 +129,10 @@ public class GraphicRenderer implements Renderer {
         currentText.add(textLabel);
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Writes the output to the screen
+     */
     public void flush() {
         frame.getContentPane().removeAll();
 

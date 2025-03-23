@@ -3,6 +3,7 @@ package ui.input;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 
+// TODO: Move most of this logic into the InputHandler class because it's mostly redundant
 public class GraphicInputHandler implements InputHandler {
     private EditingMode mode;
     private String lastCommand = "";
@@ -13,6 +14,11 @@ public class GraphicInputHandler implements InputHandler {
         Toolkit.getDefaultToolkit().addAWTEventListener(this::handleKeyEvent, AWTEvent.KEY_EVENT_MASK);
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Gets a "piece" of input from the user and potential changes
+     * the editor mode
+     */
     @Override
     public String getInput() {
         System.out.flush();
@@ -26,16 +32,27 @@ public class GraphicInputHandler implements InputHandler {
         return lastCommand;
     }
 
+    /**
+     * EFFECTS: Gets the mode of the editor
+     */
     @Override
     public EditingMode getMode() {
         return mode;
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Changes the mode of the editor to the provided mode
+     */
     @Override
     public void setMode(EditingMode editingMode) {
         this.mode = editingMode;
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Handles a single input key and potentially switches the mode
+     */
     private void handleKeyEvent(AWTEvent event) {
         if (!(event instanceof KeyEvent keyEvent)
                 || keyEvent.getID() != KeyEvent.KEY_PRESSED
@@ -54,6 +71,10 @@ public class GraphicInputHandler implements InputHandler {
         hasNewCommand = true;
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Handles a single input key and potentially switches the mode
+     */
     private String handleKeyPress(char key) {
         if ((int) key == KeyEvent.VK_ESCAPE) {
             mode = EditingMode.NORMAL;
@@ -68,6 +89,11 @@ public class GraphicInputHandler implements InputHandler {
         };
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Handles processing of a single insert mode key, potentially
+     * switching back to normal mode.
+     */
     private String handleInsertMode(char key) {
         if (key == KeyEvent.VK_ESCAPE) {
             mode = EditingMode.NORMAL;
@@ -90,6 +116,11 @@ public class GraphicInputHandler implements InputHandler {
         return String.valueOf(key);
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Handles processing of a single command mode key, potentially
+     * switching back to normal mode.
+     */
     private String handleCommandMode(char key) {
         if (key == KeyEvent.VK_ENTER) {
             return "\\execute";
@@ -98,6 +129,11 @@ public class GraphicInputHandler implements InputHandler {
         return handleInsertMode(key);
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Handles processing of a single normal mode key, potentially
+     * switching to insert mode.
+     */
     private String handleNormalMode(char key) {
         switch (key) {
             case 'h':

@@ -191,6 +191,18 @@ public class Page {
     }
 
     /**
+     * MODIFIES: this, selection
+     * EFFECTS: Creates a new block below the current one and selects it
+     */
+    public void createNewBlock() {
+        blocks.add(
+                selection.getRow() + 1,
+                new Block());
+
+        moveDown();
+    }
+
+    /**
      * MODIFIES: this, currentBlock, selection
      * EFFECTS: Handle a single keypress
      */
@@ -207,11 +219,7 @@ public class Page {
             }
 
             if (inputKey == "\n") {
-                blocks.add(
-                        selection.getRow() + 1,
-                        new Block());
-
-                moveDown();
+                createNewBlock();
             } else if (inputKey.startsWith("\\")) {
                 for (String cmd : inputKey.split("\\\\")) {
                     handleCommand(cmd);

@@ -5,6 +5,9 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+/**
+ * Represents a single label element with an artifical caret
+ */
 public class TextWithCaret extends JLabel {
     private int caretIndex = 0;
 
@@ -14,6 +17,9 @@ public class TextWithCaret extends JLabel {
 
     private final Timer timer;
 
+    /**
+     * EFFECTS: Constructs a new text with caret with no content
+     */
     public TextWithCaret() {
         super();
         setOpaque(false);
@@ -28,6 +34,9 @@ public class TextWithCaret extends JLabel {
         timer.start();
     }
 
+    /**
+     * EFFECTS: Draws the caret to the screen
+     */
     void drawCaret(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
         int opacity = isBlockCaret ? 128 : 255;
@@ -40,8 +49,7 @@ public class TextWithCaret extends JLabel {
 
         String subText = text.substring(
                 0,
-                Math.max(0,
-                        Math.min(caretIndex - (isBlockCaret ? 1 : 0), text.length())));
+                Math.max(0, Math.min(caretIndex, text.length())));
         int caretX = fm.stringWidth(subText) + getInsets().left;
         int caretY = getInsets().top + fm.getAscent();
 
@@ -60,6 +68,9 @@ public class TextWithCaret extends JLabel {
         g2.dispose();
     }
 
+    /**
+     * EFFECTS: Draws this component to the screen
+     */
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -71,6 +82,10 @@ public class TextWithCaret extends JLabel {
         drawCaret(g);
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Sets the current background color of this element
+     */
     @Override
     public void setBackground(Color bg) {
         super.setBackground(bg);
@@ -78,18 +93,34 @@ public class TextWithCaret extends JLabel {
         setOpaque(bg.getAlpha() > 0);
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Makes the caret active
+     */
     public void showCaret() {
         hidden = false;
     }
 
+    /**
+     * MODIFIES: this
+     * EFFECTS: Makes the caret inactive
+     */
     public void hideCaret() {
         hidden = true;
     }
 
+    /**
+     * REQUIRES: 0 <= index < getText().length()
+     * EFFECTS: Sets the caret to a given position within the element
+     */
     public void setCaret(int index) {
         setCaret(index, false);
     }
 
+    /**
+     * REQUIRES: 0 <= index < getText().length()
+     * EFFECTS: Sets the caret to a given position within the element
+     */
     public void setCaret(int index, boolean isBlock) {
         isBlockCaret = isBlock;
 
