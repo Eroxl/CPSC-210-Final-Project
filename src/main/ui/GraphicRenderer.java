@@ -7,6 +7,7 @@ import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -25,11 +26,14 @@ public class GraphicRenderer implements Renderer {
     JFrame frame;
     JPanel currentText;
     List<JPanel> sections;
+    boolean inCommandBuffer;
 
     /**
      * EFFECTS: Construct a new renderer and reset the screen
      */
     public GraphicRenderer() {
+        inCommandBuffer = false;
+
         frame = new JFrame("Markdown Editor");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -41,28 +45,30 @@ public class GraphicRenderer implements Renderer {
     }
 
     public void drawCaret(Selection selection, boolean isBlockCaret, int offset) {
-        JPanel section = sections.get(selection.getRow());
+        inCommandBuffer = selection.getRow() >= 100 || selection.getColumn() >= 100;
 
-        if (section == null) {
-            return;
-        }
+        JPanel section = inCommandBuffer
+                ? sections.getLast()
+                : sections.get(selection.getRow());
 
-        Component[] components = section.getComponents();
         int column = selection.getColumn();
 
         int charCount = 0;
-        for (Component component : components) {
+
+        for (Component component : section.getComponents()) {
             if (!(component instanceof TextWithCaret textComponent)) {
                 continue;
             }
+
             textComponent.hideCaret();
 
             String text = textComponent.getText();
             int textLength = text.length();
 
             if (charCount + textLength >= column) {
-                int localIndex = column - charCount;
-                textComponent.setCaret(localIndex, isBlockCaret);
+                int localIndex = inCommandBuffer ? textLength - 1 : column - charCount;
+
+                textComponent.setCaret(Math.min(localIndex, textLength), isBlockCaret);
                 textComponent.showCaret();
 
                 break;
@@ -111,7 +117,16 @@ public class GraphicRenderer implements Renderer {
         frame.getContentPane().removeAll();
 
         JPanel panel = new JPanel();
-        for (JPanel section : sections) {
+        for (int i = 0; i < sections.size(); i++) {
+            JPanel section = sections.get(i);
+
+            if (inCommandBuffer && i == (sections.size() - 1)) {
+                panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+                panel.add(Box.createVerticalGlue());
+
+                drawCaret(new Selection(100, i), false, 0);
+            }
+
             panel.add(section);
         }
 

@@ -70,8 +70,8 @@ public class GraphicInputHandler implements InputHandler {
 
     private String handleInsertMode(char key) {
         if (key == KeyEvent.VK_ESCAPE) {
-            System.out.println("terst");
             mode = EditingMode.NORMAL;
+
             return "";
         }
 
@@ -95,7 +95,7 @@ public class GraphicInputHandler implements InputHandler {
             return "\\execute";
         }
 
-        return String.valueOf(key);
+        return handleInsertMode(key);
     }
 
     private String handleNormalMode(char key) {

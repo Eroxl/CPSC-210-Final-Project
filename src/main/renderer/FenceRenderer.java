@@ -33,7 +33,7 @@ public class FenceRenderer extends BlockRenderer {
         renderer.openSection();
 
         renderer.drawText(
-                "   " + data.getProperties().getOrDefault("content", "") + "   ",
+                "   " + data.getProperties().getOrDefault("content", "") + "   \n",
                 CONTENT_STYLE);
 
         renderer.closeSection();

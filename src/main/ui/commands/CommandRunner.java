@@ -16,10 +16,12 @@ import model.Selection;
 public class CommandRunner {
     static final TextStyle COMMAND_STYLE = new TextStyle.TextStyleBuilder()
             .setColor(Color.WHITE)
+            .setBackgroundColor(Color.GRAY)
             .setFontSize(12)
             .build();
     static final TextStyle ERROR_STYLE = new TextStyle.TextStyleBuilder()
             .setColor(Color.RED)
+            .setBackgroundColor(Color.GRAY)
             .setFontSize(12)
             .build();
 
@@ -142,6 +144,8 @@ public class CommandRunner {
     public void render() {
         Renderer renderer = GlobalPageConfig.getInstance().getRenderer();
 
+        renderer.openSection();
+
         renderer.drawCaret(
                 new Selection(
                         0,
@@ -160,5 +164,7 @@ public class CommandRunner {
         renderer.drawText(
                 ":" + content,
                 COMMAND_STYLE);
+
+        renderer.closeSection();
     }
 }

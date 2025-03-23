@@ -24,7 +24,7 @@ public class TextRenderer extends BlockRenderer {
         renderer.openSection();
 
         renderer.drawText(
-                data.getProperties().getOrDefault("content", ""),
+                data.getProperties().getOrDefault("content", "") + "\n",
                 new TextStyle.TextStyleBuilder().build());
 
         renderer.closeSection();

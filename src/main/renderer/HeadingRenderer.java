@@ -45,7 +45,7 @@ public class HeadingRenderer extends BlockRenderer {
         renderer.openSection();
 
         renderer.drawText(
-                data.getProperties().getOrDefault("content", ""),
+                data.getProperties().getOrDefault("content", "") + "\n",
                 style);
 
         renderer.closeSection();

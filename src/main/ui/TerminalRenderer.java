@@ -69,7 +69,7 @@ public class TerminalRenderer implements Renderer {
      */
     @Override
     public void closeSection() {
-        output += "\033[0m\n";
+        output += "\033[0m";
     }
 
     /**

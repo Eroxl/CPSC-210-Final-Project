@@ -33,7 +33,7 @@ public class QuoteRenderer extends BlockRenderer {
                 INDENT_STYLE);
 
         renderer.drawText(
-                " " + data.getProperties().getOrDefault("content", ""),
+                " " + data.getProperties().getOrDefault("content", "") + "\n",
                 new TextStyle.TextStyleBuilder().build());
 
         renderer.closeSection();
