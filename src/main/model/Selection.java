@@ -36,6 +36,8 @@ public class Selection {
      */
     @JsonDeserializable(key = "column")
     public void setColumn(int column) {
+        EventLog.getInstance().logEvent(new Event("Set selection column to " + column));
+
         this.column = column;
     }
 
@@ -53,6 +55,8 @@ public class Selection {
      */
     @JsonDeserializable(key = "row")
     public void setRow(int row) {
+        EventLog.getInstance().logEvent(new Event("Set selection row to " + row));
+
         this.row = row;
     }
 }

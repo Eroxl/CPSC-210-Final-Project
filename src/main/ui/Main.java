@@ -1,5 +1,7 @@
 package ui;
 
+import model.Event;
+import model.EventLog;
 import renderer.FenceRenderer;
 import renderer.QuoteRenderer;
 import renderer.RendererFactory;
@@ -15,7 +17,7 @@ import ui.input.InputHandler;
 import ui.input.TerminalInputHandler;
 
 public class Main {
-    static final boolean IS_TERMINAL = false;
+    static final boolean IS_TERMINAL = true;
 
     static final Renderer GRAPHICS_RENDERER = IS_TERMINAL ? new TerminalRenderer() : new GraphicRenderer();
     static final InputHandler INPUT_HANDLER = IS_TERMINAL ? new TerminalInputHandler() : new GraphicInputHandler();
@@ -51,5 +53,9 @@ public class Main {
         Page output = new Page();
 
         output.handleInput();
+
+        for (Event event : EventLog.getInstance()) {
+            System.out.println(event);
+        }
     }
 }

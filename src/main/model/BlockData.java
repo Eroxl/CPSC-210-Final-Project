@@ -74,6 +74,8 @@ public class BlockData {
      * EFFECTS: Changes the blocks content
      */
     public void setContent(String content) {
+        EventLog.getInstance().logEvent(new Event("Changed block content to " + content));
+
         properties.put("content", content);
     }
 
@@ -91,6 +93,8 @@ public class BlockData {
      */
     @JsonDeserializable(key = "properties")
     public void setProperties(HashMap<String, String> properties) {
+        EventLog.getInstance().logEvent(new Event("Changed block properties"));
+
         this.properties = properties;
     }
 
@@ -108,6 +112,8 @@ public class BlockData {
      */
     @JsonDeserializable(key = "renderer")
     public void setRendererType(String rendererType) {
+        EventLog.getInstance().logEvent(new Event("Changed block renderer to " + rendererType));
+
         this.rendererType = rendererType;
     }
 }

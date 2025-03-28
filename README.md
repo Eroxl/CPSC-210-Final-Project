@@ -31,3 +31,62 @@ in **markdown**.
 - As a user, I want to be able to quit the editor using :q.
 - As a user, I want to be able to load my editor state from a file using :e.
 
+### Phase 4: Task 2
+
+Fri Mar 28 13:15:37 PDT 2025
+Changed block renderer to title
+Fri Mar 28 13:15:37 PDT 2025
+Changed block content to Untitled Page
+Fri Mar 28 13:15:37 PDT 2025
+Set selection column to 13
+Fri Mar 28 13:15:38 PDT 2025
+Set selection row to 1
+Fri Mar 28 13:15:38 PDT 2025
+Set selection column to 0
+Fri Mar 28 13:15:38 PDT 2025
+Changed block content to #
+Fri Mar 28 13:15:38 PDT 2025
+Set selection column to 1
+Fri Mar 28 13:15:38 PDT 2025
+Changed block content to #
+Fri Mar 28 13:15:38 PDT 2025
+Set selection column to 2
+Fri Mar 28 13:15:38 PDT 2025
+Changed block content to
+Fri Mar 28 13:15:38 PDT 2025
+Set selection column to 0
+Fri Mar 28 13:15:38 PDT 2025
+Changed block renderer to h1
+Fri Mar 28 13:15:38 PDT 2025
+Changed block content to H
+Fri Mar 28 13:15:38 PDT 2025
+Set selection column to 1
+Fri Mar 28 13:15:38 PDT 2025
+Changed block content to HU
+Fri Mar 28 13:15:38 PDT 2025
+Set selection column to 2
+Fri Mar 28 13:15:38 PDT 2025
+Changed block content to HUe
+Fri Mar 28 13:15:38 PDT 2025
+Set selection column to 3
+Fri Mar 28 13:15:38 PDT 2025
+Changed block content to HUea
+Fri Mar 28 13:15:38 PDT 2025
+Set selection column to 4
+Fri Mar 28 13:15:39 PDT 2025
+Changed block content to HUead
+Fri Mar 28 13:15:39 PDT 2025
+Set selection column to 5
+Fri Mar 28 13:15:39 PDT 2025
+Changed block content to HUeadi
+Fri Mar 28 13:15:39 PDT 2025
+Set selection column to 6
+Fri Mar 28 13:15:39 PDT 2025
+Changed block content to HUeadin
+Fri Mar 28 13:15:39 PDT 2025
+Set selection column to 7
+Fri Mar 28 13:15:39 PDT 2025
+Changed block content to HUeading
+Fri Mar 28 13:15:39 PDT 2025
+Set selection column to 8
+ 
