@@ -92,4 +92,4 @@ Set selection column to 8
  
 # Phase 4: Task 3
 
-![[Image.png]]
+![Diagram](./Image.png)
